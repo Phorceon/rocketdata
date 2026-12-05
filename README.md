@@ -118,6 +118,7 @@ rl/                    everything needed for RL — copy this one folder to the 
 ├── setup.sh           one-shot GPU box setup
 └── rocket_reward/     the reward: parser, 7-stage ladder, OpenRocket helper, prompts, 2,300+ tests
 raw_data/              source rockets, motor database, CAD
+sft/                   SFT v5 training dataset (`sft_v5.jsonl`)
 archive/               earlier SFT data pipelines and experiments
 ```
 
