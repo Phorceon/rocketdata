@@ -51,7 +51,7 @@ A design climbs seven checks in order. It is scored inside the band of the first
 | 6 | **flight** | 0.50 – 0.68 | it flies safely in three different winds |
 | 7 | **targets** | 0.70 – 1.00 | it does what the prompt asked |
 
-Built to resist reward hacking: launch conditions are fixed (the model cannot pick an easy wind or a long rail), fake motors are caught against a 1,500-motor certified table, a crash or hang in the simulator is scored as a design fault, and every rule in [`DESIGN.md`](rl/rocket_reward/DESIGN.md) is backed by a test.
+Built to resist reward hacking: launch conditions are fixed (the model cannot pick an easy wind or a long rail), fake motors are caught against a 1,409-motor certified table, a crash or hang in the simulator is scored as a design fault, and every rule in [`DESIGN.md`](rl/rocket_reward/DESIGN.md) is backed by a test.
 
 ## Results so far
 
@@ -75,9 +75,13 @@ Over half the designs stop at **motor**: the model invents motors that do not ex
 | | Count |
 |---|:-:|
 | Real rocket designs (`.ork`, `.rkt`, `.cdx1`) | 490+ |
-| Certified motors with thrust curves | 1,528 |
+| Motors in the raw database (`raw_data/motors.db.gz`) | 1,528 |
+| Motors the reward accepts | 1,409 |
+| SFT v5 training examples | 582 |
 | RL prompts, synthetic (train / val / test) | 2,000 / 50 / 50 |
 | RL prompts, real kits (train / val / test) | 385 / 36 / 53 |
+
+Each SFT example is a `system` / `user` / `assistant` chat. The answer reasons inside `<thought>`, then gives the design.
 
 ## Quick start
 
@@ -117,8 +121,8 @@ rl/                    everything needed for RL — copy this one folder to the 
 ├── train_grpo.py      Unsloth + TRL GRPO training script
 ├── setup.sh           one-shot GPU box setup
 └── rocket_reward/     the reward: parser, 7-stage ladder, OpenRocket helper, prompts, 2,300+ tests
-raw_data/              source rockets, motor database, CAD
-sft/                   SFT v5 training dataset (`sft_v5.jsonl`)
+raw_data/              source rockets, motor database (`motors.db.gz`), CAD
+sft/                   SFT v5 training dataset (`sft_v5.jsonl`, 582 chats)
 archive/               earlier SFT data pipelines and experiments
 ```
 
