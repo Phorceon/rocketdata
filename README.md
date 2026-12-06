@@ -6,11 +6,8 @@
 
 *"A rocket that reaches about 900 m on an H motor and lands under 6 m/s."* → a complete OpenRocket design that actually flies.
 
-![Python](https://img.shields.io/badge/python-3.10%2B-3776AB?logo=python&logoColor=white)
-![Model](https://img.shields.io/badge/model-Qwen3.5--4B-7B61FF)
-![Training](https://img.shields.io/badge/RL-GRPO%20(Unsloth%20%2B%20TRL)-FF6F00)
-![Simulator](https://img.shields.io/badge/physics-OpenRocket%2024.12-2E7D32)
-![Tests](https://img.shields.io/badge/tests-2%2C300%2B%20passing-brightgreen)
+
+![HF]([[https://img.shields.io/badge/model-Qwen3.5--4B-7B61FF](https://huggingface.co/RocketData/Qwen3.5-4B-rocketdata-v5)](https://huggingface.co/RocketData))
 
 </div>
 
