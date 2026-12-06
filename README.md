@@ -7,7 +7,7 @@
 *"A rocket that reaches about 900 m on an H motor and lands under 6 m/s."* → a complete OpenRocket design that actually flies.
 
 
-![HF]((https://huggingface.co/RocketData/Qwen3.5-4B-rocketdata-v5)](https://huggingface.co/RocketData))
+HF: https://huggingface.co/RocketData
 
 </div>
 
