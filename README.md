@@ -1,6 +1,6 @@
 <div align="center">
 
-# 🚀 RocketData
+# RocketData
 
 **A small language model that designs model rockets from a plain-English mission, and is graded by a real flight simulator.**
 
