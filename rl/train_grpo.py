@@ -103,6 +103,12 @@ def parse_args() -> argparse.Namespace:
     ap.add_argument("--lr", type=float, default=5e-6)
     ap.add_argument("--beta", type=float, default=0.04, help="KL penalty coefficient")
     ap.add_argument("--temperature", type=float, default=0.7)
+    ap.add_argument("--top-p", type=float, default=0.95,
+                    help="Nucleus sampling for the rollouts (TRL's own default is 1.0: nothing cut)")
+    ap.add_argument("--top-k", type=int, default=50,
+                    help="Top-k sampling for the rollouts (TRL's own default is none)")
+    ap.add_argument("--rollout-log", default="",
+                    help="Append every scored answer to this JSONL file (default: <out>/rollouts.jsonl)")
     ap.add_argument("--rank", type=int, default=16)
     ap.add_argument("--alpha", type=int, default=32)
     ap.add_argument("--load-in-4bit", action="store_true",
@@ -245,6 +251,31 @@ def main() -> int:
         )
         diags = make_diagnostics(reward)
 
+        # Keep a record of every answer the reward scores (the log must never stop training).
+        rollout_log = Path(args.rollout_log) if args.rollout_log else out / "rollouts.jsonl"
+        original_call = type(reward).__call__
+
+        def logged_call(self, prompts, completions, **kwargs):
+            scores = original_call(self, prompts, completions, **kwargs)
+            try:
+                results = self.results(prompts, completions, **kwargs)
+                step = getattr(kwargs.get("trainer_state"), "global_step", None)
+                reqs = kwargs.get("requirements") or [None] * len(completions)
+                with rollout_log.open("a", encoding="utf-8") as fh:
+                    for i, (text, res) in enumerate(zip(completions, results)):
+                        fh.write(json.dumps({
+                            "time": time.strftime("%Y-%m-%d %H:%M:%S"), "step": step, "answer": i,
+                            "score": res.score, "stage": res.stage,
+                            "reasons": [str(r)[:300] for r in (res.reasons or [])[:3]],
+                            "requirements": reqs[i] if i < len(reqs) else None,
+                            "completion": text if isinstance(text, str) else str(text),
+                        }, ensure_ascii=False) + "\n")
+            except Exception as exc:
+                print(f"[rollout-log] could not write: {exc}", flush=True)
+            return scores
+
+        type(reward).__call__ = logged_call
+
         grpo_args = GRPOConfig(
             output_dir=str(out / "checkpoints"),
             run_name=args.run_name or f"grpo-{Path(args.model).name}",
@@ -261,6 +292,8 @@ def main() -> int:
             max_prompt_length=args.max_prompt_len,
             max_completion_length=args.max_completion_len,
             temperature=args.temperature,
+            top_p=args.top_p,
+            top_k=args.top_k,
             beta=args.beta,
             scale_rewards="batch",
             mask_truncated_completions=False,
